@@ -4,7 +4,7 @@ if (!instance_exists(#o("CheeseMonster")))
 {
     if (CheeseSound != undefined && audio_is_playing(CheeseSound))
     {
-        audio_stop_sound(CheeseSound); // Test if this works
+        audio_stop_sound(CheeseSound);
     }
 
     instance_destroy();
