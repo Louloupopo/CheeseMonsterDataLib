@@ -10,13 +10,30 @@ using System.Text.RegularExpressions;
 
 void Build()
 {
-    string scriptPath = Path.Combine(Path.GetDirectoryName(ScriptPath), "..");
+    string scriptPath = Path.Combine(Path.GetDirectoryName(ScriptPath));
 	string jsonPath = Path.Combine(scriptPath, "datalib.json");
 	
-	DataLibMod mod = new();
-    
-    mod.key = "REPLACETHISWITHTHEACTUALKEY";
-    
+	DataLibMod mod;
+	if (File.Exists(jsonPath))
+	{
+		try
+		{
+			mod = JsonSerializer.Deserialize<DataLibMod>(File.ReadAllText(jsonPath));
+			if (mod == null)
+			{
+				mod = new();
+			}
+		}
+		catch (JsonException ex)
+		{
+			mod = new();
+		}
+	}
+	else
+	{
+		mod = new();
+	}
+	
 	mod.key = Regex.Replace(mod.key ?? "", "[^a-zA-Z0-9]", "").ToUpperInvariant();
 	bool usesDL = !String.IsNullOrEmpty(mod.key);
 	

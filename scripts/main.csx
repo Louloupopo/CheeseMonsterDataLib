@@ -127,31 +127,14 @@ void Build(bool forceExport = false)
             string scriptSource = Path.Combine(scriptPath, "scripts", "G3M");
             CopyDirectory(scriptSource, compiledModPath);
             
-            // the json reading was a bit busted so im doing this
-            string[] targetScripts = {
-                Path.Combine(compiledModPath, "scripts", "main_g3m.csx"),
-                Path.Combine(compiledModPath, "scripts", "ImportGraphicsFB3CMT_G3M.csx")
-            };
-
-            foreach (string scriptFile in targetScripts)
+            if (File.Exists(jsonPath))
             {
-                if (File.Exists(scriptFile))
-                {
-                    string content = File.ReadAllText(scriptFile);
-                    content = content.Replace("REPLACETHISWITHTHEACTUALKEY", mod.key);
-                    
-                    switch (Path.GetFileName(scriptFile))
-                    {
-                        case "ImportGraphicsFB3CMT_G3M.csx":
-                            content = content.Replace("mod.default_sprite_origin", mod.default_sprite_origin);
-                            break;
-                    }
-                    
-                    File.WriteAllText(scriptFile, content);
-                }
+                string jsonDest = Path.Combine(compiledModPath, "datalib.json");
+                File.Copy(jsonPath, jsonDest, true);
             }
             
             string assetSource = Path.Combine(scriptPath, "assets");
+            
             string assetDest = Path.Combine(compiledModPath, "assets");
             
             string spriteDest = Path.Combine(assetDest, "Sprites");
@@ -306,13 +289,7 @@ void Build(bool forceExport = false)
 	{
         CleanUpEnvironment(scriptPath);
 	}
-	
-	if (usesDL)
-	{
-		ScriptMessage($"{mod.key} (DataLib Mod) for Five Nights at Frickbear's 3 + Four Layers Down was imported!");
-	}
-	else
-	{
-		ScriptMessage("Convenient Mod Template mod for Five Nights at Frickbear's 3 + Four Layers Down was imported!");
-	}
+    
+    string actionMessage = isCompiling ? "compiled successfully" : "imported";
+	ScriptMessage($"{mod.name} for Five Nights at Frickbear's 3 + Four Layers Down was {actionMessage}!");
 }

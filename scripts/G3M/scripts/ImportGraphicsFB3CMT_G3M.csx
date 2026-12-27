@@ -20,6 +20,15 @@ EnsureDataLoaded();
 Regex sprFrameRegex = new(@"^(.+?)(?:_(\d+))$", RegexOptions.Compiled);
 
 string scriptPath = Path.Combine(Path.GetDirectoryName(ScriptPath), "..");
+string jsonPath = Path.Combine(scriptPath, "datalib.json");
+
+DataLibMod mod;
+if (File.Exists(jsonPath))
+    mod = JsonSerializer.Deserialize<DataLibMod>(File.ReadAllText(jsonPath));
+else
+    mod = new();
+
+mod.key = Regex.Replace(mod.key ?? "", "[^a-zA-Z0-9]", "").ToUpperInvariant();
 
 string importFolder = CheckValidity();
 var spriteOrigins = LoadAllOrigins(importFolder);
@@ -27,8 +36,8 @@ var spriteOrigins = LoadAllOrigins(importFolder);
 static List<MagickImage> imagesToCleanup = new();
 bool noMasksForBasicRectangles = Data.IsVersionAtLeast(2022, 9);
 
-string defaultOriginPreset = "mod.default_sprite_origin";
-string modKey = "REPLACETHISWITHTHEACTUALKEY";
+string defaultOriginPreset = mod.default_sprite_origin;
+string modKey = mod.key;
 
 bool applyTextureGroups = true;
 
