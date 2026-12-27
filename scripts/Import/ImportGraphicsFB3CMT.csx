@@ -25,13 +25,20 @@ var spriteOrigins = LoadAllOrigins(importFolder);
 
 bool noMasksForBasicRectangles = Data.IsVersionAtLeast(2022, 9);
 
-bool applyTextureGroups = Environment.GetEnvironmentVariable("DATALIB_EMBED_SPRITES") == "False";
-string defaultOriginPreset = Environment.GetEnvironmentVariable("DATALIB_DEFAULT_ORIGIN_PRESET") ?? "topleft";
+bool applyTextureGroups = Environment.GetEnvironmentVariable("CMT_EMBED_SPRITES") == "False";
+string defaultOriginPreset = Environment.GetEnvironmentVariable("CMT_DEFAULT_ORIGIN_PRESET") ?? "topleft";
 string modKey = Environment.GetEnvironmentVariable("DATALIB_MOD_KEY") ?? "";
+
+bool isCompiling = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CMT_COMPILING_FOR_G3M"));
+
+// dont need this when compiling
+if (isCompiling)
+    return;
+
+string packDir = Path.Combine(ExePath, "Packager");
 
 try
 {
-    string packDir = Path.Combine(ExePath, "Packager");
     Directory.CreateDirectory(packDir);
 
     string sourcePath = importFolder;
@@ -359,6 +366,9 @@ finally
     {
         img.Dispose();
     }
+    
+    if (Directory.Exists(packDir))
+        Directory.Delete(packDir, true);
 }
 
 public class TextureInfo
@@ -782,7 +792,7 @@ public class Packer
 
 string CheckValidity()
 {
-    string importFolder = Path.GetDirectoryName(ScriptPath);
+    string importFolder = Path.Combine(Environment.GetEnvironmentVariable("CMT_SCRIPT_PATH"), "assets", "Sprites");
 
     bool hadMessage = false;
     string currSpriteName = null;
